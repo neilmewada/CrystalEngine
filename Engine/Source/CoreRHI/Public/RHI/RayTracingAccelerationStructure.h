@@ -2,7 +2,7 @@
 
 namespace CE::RHI
 {
-    class RayTracingAccelerationStructure;
+    class RayTracingBlas;
 
     enum class RayTracingAccelerationStructureFlags
     {
@@ -43,7 +43,7 @@ namespace CE::RHI
 		u32 instanceMask = 0xFF;
 		Matrix4x4 transform = Matrix4x4::Identity();
 		bool transparent = false;
-        RayTracingAccelerationStructure* blas = nullptr;
+        RayTracingBlas* blas = nullptr;
 	};
 
     struct RayTracingTlasDescriptor
@@ -51,27 +51,46 @@ namespace CE::RHI
         u32 maxInstanceCount = 0;
         RayTracingAccelerationStructureFlags flags = RayTracingAccelerationStructureFlags::AllowUpdate | RayTracingAccelerationStructureFlags::FastTrace;
     };
-    
 
-    class CORERHI_API RayTracingAccelerationStructure : public RHI::RHIResource, public IDeviceObject
+    class CORERHI_API RayTracingAccelerationStructure : public RHIResource, public IDeviceObject
     {
-        CE_NO_COPY(RayTracingAccelerationStructure)
     protected:
-        RayTracingAccelerationStructure()
-            : RHIResource(ResourceType::RayTracingAccelerationStructure)
-            , IDeviceObject(DeviceObjectType::RayTracingAccelerationStructure)
+
+        RayTracingAccelerationStructure(RayTracingAccelerationStructureType type) 
+    		: RHIResource(type == RayTracingAccelerationStructureType::BottomLevel ? ResourceType::RayTracingBlas : ResourceType::RayTracingTlas)
+			, IDeviceObject(type == RayTracingAccelerationStructureType::BottomLevel ? DeviceObjectType::Blas : DeviceObjectType::Tlas)
         {}
 
     public:
 
-        RayTracingAccelerationStructureType GetType() const { return accelerationStructureType; }
+        RayTracingAccelerationStructureType GetType() const;
+        
+    	RayTracingAccelerationStructureFlags GetFlags() const;
 
-        RayTracingAccelerationStructureFlags GetFlags() const { return flags; }
+    };
+
+    
+    class CORERHI_API RayTracingBlas : public RayTracingAccelerationStructure
+    {
+    protected:
+        RayTracingBlas() : RayTracingAccelerationStructure(RayTracingAccelerationStructureType::BottomLevel)
+		{}
+
+    public:
 
     protected:
 
-        RayTracingAccelerationStructureType accelerationStructureType = RayTracingAccelerationStructureType::TopLevel;
-        RayTracingAccelerationStructureFlags flags = RayTracingAccelerationStructureFlags::None;
+    };
+
+    class CORERHI_API RayTracingTlas : public RayTracingAccelerationStructure
+    {
+    protected:
+        RayTracingTlas() : RayTracingAccelerationStructure(RayTracingAccelerationStructureType::TopLevel)
+        {}
+
+    public:
+
+    protected:
 
     };
     

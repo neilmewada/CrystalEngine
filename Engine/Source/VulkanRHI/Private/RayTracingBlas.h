@@ -12,7 +12,7 @@ namespace CE::Vulkan
 
 		~RayTracingBlas() override;
 
-		RayTracingAccelerationStructureOld* GetAccelerationStructure() const { return accelerationStructure; }
+		RayTracingAccelerationStructure* GetAccelerationStructure() const { return accelerationStructure; }
 
     private:
 
@@ -20,7 +20,7 @@ namespace CE::Vulkan
 
         Vulkan::Buffer* blasBuffer = nullptr;
         Vulkan::Buffer* scratchBuffer = nullptr;
-        RayTracingAccelerationStructureOld* accelerationStructure = nullptr;
+        RayTracingAccelerationStructure* accelerationStructure = nullptr;
 
         Array<VkAccelerationStructureGeometryKHR> geometryDescriptors;
         Array<VkAccelerationStructureBuildRangeInfoKHR> rangeInfos;

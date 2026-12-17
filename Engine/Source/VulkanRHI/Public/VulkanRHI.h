@@ -140,11 +140,9 @@ namespace CE::Vulkan
 		virtual RHI::ShaderResourceGroup* CreateShaderResourceGroup(const RHI::ShaderResourceGroupDescriptor& srgDescriptor) override;
 		virtual void DestroyShaderResourceGroup(RHI::ShaderResourceGroup* shaderResourceGroup) override;
 
-        virtual RHI::RayTracingBlas* CreateRayTracingBlas(const RHI::RayTracingBlasDescriptor& desc) override;
-        virtual void DestroyRayTracingBlas(RHI::RayTracingBlas* blas) override;
-
-        RHI::RayTracingTlas* CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc) override;
-        void DestroyRayTracingTlas(RHI::RayTracingTlas* tlas) override;
+        virtual RHI::RayTracingAccelerationStructure* CreateRayTracingBlas(const RHI::RayTracingBlasDescriptor& desc) override;
+        virtual RHI::RayTracingAccelerationStructure* CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc) override;
+        virtual void DestroyRayTracingAccelerationStructure(RHI::RayTracingAccelerationStructure* accelerationStructure) override;
 
 		// - Pipeline State -
 

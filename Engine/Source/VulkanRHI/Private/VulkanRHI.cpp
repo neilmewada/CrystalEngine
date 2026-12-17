@@ -494,7 +494,7 @@ namespace CE::Vulkan
 		delete shaderResourceGroup;
 	}
 
-	RHI::RayTracingBlas* VulkanRHI::CreateRayTracingBlas(const RHI::RayTracingBlasDescriptor& desc)
+	RHI::RayTracingAccelerationStructure* VulkanRHI::CreateRayTracingBlas(const RHI::RayTracingBlasDescriptor& desc)
 	{
         if (!GetDeviceLimits()->IsRayTracingSupported())
 			return nullptr;
@@ -502,12 +502,12 @@ namespace CE::Vulkan
 		return new Vulkan::RayTracingBlas(device, desc);
 	}
 
-	void VulkanRHI::DestroyRayTracingBlas(RHI::RayTracingBlas* blas)
+	void RayTracingAccelerationStructure::DestroyRayTracingBlas(RHI::RayTracingBlas* blas)
 	{
 		delete blas;
 	}
 
-	RHI::RayTracingTlas* VulkanRHI::CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc)
+	RHI::RayTracingAccelerationStructure* VulkanRHI::CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc)
 	{
         if (!GetDeviceLimits()->IsRayTracingSupported())
             return nullptr;
@@ -515,9 +515,9 @@ namespace CE::Vulkan
 		return new Vulkan::RayTracingTlas(device, desc);
 	}
 
-	void VulkanRHI::DestroyRayTracingTlas(RHI::RayTracingTlas* tlas)
+	void VulkanRHI::DestroyRayTracingAccelerationStructure(RHI::RayTracingAccelerationStructure* accelerationStructure)
 	{
-		delete tlas;
+        delete accelerationStructure;
 	}
 
 	RHI::PipelineState* VulkanRHI::CreateGraphicsPipeline(const RHI::GraphicsPipelineDescriptor& desc)

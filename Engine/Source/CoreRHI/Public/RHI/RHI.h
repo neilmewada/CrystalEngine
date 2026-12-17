@@ -156,11 +156,9 @@ namespace CE::RHI
 
 		// - Ray Tracing -
 
-		virtual RHI::RayTracingBlas* CreateRayTracingBlas(const RHI::RayTracingBlasDescriptor& desc) = 0;
-		virtual void DestroyRayTracingBlas(RHI::RayTracingBlas* blas) = 0;
-
-		virtual RHI::RayTracingTlas* CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc) = 0;
-		virtual void DestroyRayTracingTlas(RHI::RayTracingTlas* tlas) = 0;
+		virtual RHI::RayTracingAccelerationStructure* CreateRayTracingBlas(const RHI::RayTracingBlasDescriptor& desc) = 0;
+		virtual RHI::RayTracingAccelerationStructure* CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc) = 0;
+		virtual void DestroyRayTracingAccelerationStructure(RHI::RayTracingAccelerationStructure* accelerationStructure) = 0;
 
 		// - Pipeline State -
 

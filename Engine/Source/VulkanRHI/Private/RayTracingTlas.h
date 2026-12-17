@@ -3,7 +3,7 @@
 namespace CE::Vulkan
 {
 
-    class RayTracingTlas : public RHI::RayTracingTlas
+    class RayTracingTlas : public RHI::RayTracingAccelerationStructure
     {
         CE_NO_COPY(RayTracingTlas)
     public:
@@ -12,7 +12,7 @@ namespace CE::Vulkan
 
 		~RayTracingTlas() override;
 
-		RayTracingAccelerationStructureOld* GetAccelerationStructure() const { return accelerationStructure; }
+		RayTracingAccelerationStructure* GetAccelerationStructure() const { return accelerationStructure; }
 
         void SetInstances(u32 numInstances, RayTracingTlasInstance* instances) override;
 
@@ -22,7 +22,7 @@ namespace CE::Vulkan
 
 		Vulkan::Buffer* tlasBuffer = nullptr;
         Vulkan::Buffer* scratchBuffer = nullptr;
-        RayTracingAccelerationStructureOld* accelerationStructure = nullptr;
+        RayTracingAccelerationStructure* accelerationStructure = nullptr;
         Array<VkAccelerationStructureInstanceKHR> vkInstances;
         Vulkan::Buffer* tlasInstancesBuffer = nullptr;
 

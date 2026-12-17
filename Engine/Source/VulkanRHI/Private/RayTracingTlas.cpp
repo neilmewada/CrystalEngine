@@ -3,7 +3,7 @@
 namespace CE::Vulkan
 {
 	RayTracingTlas::RayTracingTlas(Device* device, const RHI::RayTracingTlasDescriptor& desc)
-		: RHI::RayTracingTlas(desc)
+		: RHI::RayTracingAccelerationStructure(RayTracingAccelerationStructureType::TopLevel)
 		, device(device)
 	{
 		return;
@@ -114,7 +114,7 @@ namespace CE::Vulkan
 		accelerationStructureCreateInfo.offset = 0;
 		accelerationStructureCreateInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
 		
-		accelerationStructure = new RayTracingAccelerationStructureOld(device, accelerationStructureCreateInfo);
+		accelerationStructure = new RayTracingAccelerationStructure(device, accelerationStructureCreateInfo);
 
 		buildInfo.dstAccelerationStructure = accelerationStructure->GetHandle();
 

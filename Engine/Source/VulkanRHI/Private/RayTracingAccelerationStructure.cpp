@@ -84,38 +84,14 @@ namespace CE::Vulkan
 		return flags;
 	}
 
-	RayTracingAccelerationStructure::RayTracingAccelerationStructure(Device* device, const RHI::RayTracingBlasDescriptor& blasDescriptor)
-		: device(device)
-	{
-		accelerationStructureType = RayTracingAccelerationStructureType::BottomLevel;
-		flags = blasDescriptor.flags;
-		accelerationStructureFlags = GetVkAccelerationStructureBuildFlags(flags);
-
-	}
-
-	RayTracingAccelerationStructure::RayTracingAccelerationStructure(Device* device, const RHI::RayTracingTlasDescriptor& tlasDescriptor)
-		: device(device)
-	{
-		accelerationStructureType = RayTracingAccelerationStructureType::TopLevel;
-		flags = tlasDescriptor.flags;
-		accelerationStructureFlags = GetVkAccelerationStructureBuildFlags(flags);
-
-
-	}
-
-	RayTracingAccelerationStructure::~RayTracingAccelerationStructure()
-	{
-		
-	}
-
-	RayTracingAccelerationStructureOld::RayTracingAccelerationStructureOld(Device* device, const VkAccelerationStructureCreateInfoKHR& createInfo) 
+	RayTracingAccelerationStructure::RayTracingAccelerationStructure(Device* device, const VkAccelerationStructureCreateInfoKHR& createInfo) 
 		: device(device)
 	{
 		device->vkCreateAccelerationStructureKHR(device->GetHandle(), &createInfo, VULKAN_CPU_ALLOCATOR, &accelerationStructure);
 		
 	}
 
-	RayTracingAccelerationStructureOld::~RayTracingAccelerationStructureOld()
+	RayTracingAccelerationStructure::~RayTracingAccelerationStructure()
 	{
 		if (accelerationStructure != nullptr)
 		{

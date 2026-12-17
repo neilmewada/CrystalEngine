@@ -83,7 +83,7 @@ namespace CE::Vulkan
 	}
 
 	RayTracingBlas::RayTracingBlas(Device* device, const RHI::RayTracingBlasDescriptor& desc)
-		: RHI::RayTracingBlas(desc), device(device)
+		: device(device)
 	{
 		Array<uint32_t> primitiveCounts;
 
@@ -201,7 +201,7 @@ namespace CE::Vulkan
 
 		accelCreateInfo.buffer = (VkBuffer)blasBuffer->GetHandle();
 
-		accelerationStructure = new RayTracingAccelerationStructureOld(device, accelCreateInfo);
+		accelerationStructure = new RayTracingAccelerationStructure(device, accelCreateInfo);
 
 		buildInfo.dstAccelerationStructure = accelerationStructure->GetHandle();
 

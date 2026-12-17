@@ -10,8 +10,6 @@ namespace CE::RHI
 	class IDeviceObject;
 	class RenderTarget;
 	class RenderTargetBuffer;
-	class RayTracingBlas;
-	class RayTracingTlas;
 	struct AttachmentClearValue;
     class SwapChain;
 
