@@ -12,7 +12,15 @@ namespace CE::Vulkan
 
 		~RayTracingBlas() override;
 
-        VkAccelerationStructureKHR GetAccelerationStructure() const { return storage->GetHandle(); }
+        //! Returns false if creation failed (invalid descriptor or allocation failure).
+        bool IsValid() const { return storage != nullptr && storage->IsValid(); }
+
+        VkAccelerationStructureKHR GetAccelerationStructure() const { return storage != nullptr ? storage->GetHandle() : VK_NULL_HANDLE; }
+
+        u64 GetBuildScratchSize() const { return buildScratchSize; }
+
+        //! Returns 0 if the BLAS was not created with AllowUpdate.
+        u64 GetUpdateScratchSize() const { return updateScratchSize; }
 
     private:
 
@@ -24,6 +32,7 @@ namespace CE::Vulkan
         Array<VkAccelerationStructureBuildRangeInfoKHR> rangeInfos;
         
         u64 buildScratchSize = 0;
+        u64 updateScratchSize = 0;
 
         friend class CommandList;
 	};

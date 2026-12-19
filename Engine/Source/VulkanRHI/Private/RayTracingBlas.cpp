@@ -91,6 +91,8 @@ namespace CE::Vulkan
 
 		const VkPhysicalDeviceAccelerationStructurePropertiesKHR& accelProps = device->GetAccelerationStructureProperties();
 
+		CE_ASSERT(desc.geometries.NotEmpty(), "BLAS '{}' has no geometries", desc.name);
+
 		if (desc.geometries.NotEmpty())
 		{
 			const auto& geometries = desc.geometries;
@@ -99,8 +101,26 @@ namespace CE::Vulkan
 			rangeInfos.Reserve(geometries.GetSize());
 			primitiveCounts.Reserve(geometries.GetSize());
 
-			for (const RHI::RayTracingGeometryDescriptor& geometry : geometries)
+			for (int i = 0; i < geometries.GetSize(); i++)
 			{
+				const RHI::RayTracingGeometryDescriptor& geometry = geometries[i];
+
+				const bool hasVertexBuffer = geometry.vertexBuffer.GetBuffer() != nullptr;
+				const bool hasIndexBuffer = geometry.indexBuffer.GetBuffer() != nullptr;
+				const bool hasValidStride = geometry.vertexBuffer.GetVertexStride() > 0;
+
+				CE_ASSERT(hasVertexBuffer, "BLAS '{}': geometry {} has no vertex buffer", desc.name, i);
+				CE_ASSERT(hasIndexBuffer, "BLAS '{}': geometry {} has no index buffer", desc.name, i);
+				CE_ASSERT(hasValidStride, "BLAS '{}': geometry {} has a vertex stride of 0", desc.name, i);
+
+				if (!hasVertexBuffer || !hasIndexBuffer || !hasValidStride)
+				{
+					CE_LOG(Error, All, "Failed to create BLAS '{}': geometry {} is invalid", desc.name, i);
+					geometryDescriptors.Clear();
+					rangeInfos.Clear();
+					return;
+				}
+
 				VkAccelerationStructureGeometryKHR geometryDesc = {};
 				geometryDesc.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR;
 				geometryDesc.pNext = nullptr;
@@ -121,7 +141,8 @@ namespace CE::Vulkan
 
 				geometryDesc.geometry.triangles.vertexData.deviceAddress = vertexAddress;
 				geometryDesc.geometry.triangles.vertexStride = geometry.vertexBuffer.GetVertexStride();
-				geometryDesc.geometry.triangles.maxVertex = static_cast<uint32_t>(geometry.vertexBuffer.GetByteCount() / geometryDesc.geometry.triangles.vertexStride);
+				const u64 vertexCount = geometry.vertexBuffer.GetByteCount() / geometryDesc.geometry.triangles.vertexStride;
+				geometryDesc.geometry.triangles.maxVertex = vertexCount > 0 ? static_cast<uint32_t>(vertexCount - 1) : 0;
 				geometryDesc.geometry.triangles.vertexFormat = ToVkFormat(geometry.vertexDataType);
 
 				addressInfo.buffer = indexBuffer;
@@ -132,7 +153,15 @@ namespace CE::Vulkan
 				geometryDesc.geometry.triangles.indexType = geometry.indexBuffer.GetIndexFormat() == RHI::IndexFormat::Uint16 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32;
 				geometryDesc.geometry.triangles.transformData = {};
 
-				geometryDesc.flags = VK_GEOMETRY_OPAQUE_BIT_KHR;
+				geometryDesc.flags = 0;
+				if (EnumHasFlag(geometry.flags, RHI::RayTracingGeometryFlags::Opaque))
+				{
+					geometryDesc.flags |= VK_GEOMETRY_OPAQUE_BIT_KHR;
+				}
+				if (EnumHasFlag(geometry.flags, RHI::RayTracingGeometryFlags::NoDuplicateAnyHit))
+				{
+					geometryDesc.flags |= VK_GEOMETRY_NO_DUPLICATE_ANY_HIT_INVOCATION_BIT_KHR;
+				}
 				geometryDescriptors.Add(geometryDesc);
 
 				u32 indexCount = static_cast<u32>(geometry.indexBuffer.GetByteCount() / (geometry.indexBuffer.GetIndexFormat() == RHI::IndexFormat::Uint16 ? sizeof(u16) : sizeof(u32)));
@@ -177,6 +206,11 @@ namespace CE::Vulkan
 		buildSizesInfo.buildScratchSize = Memory::AlignUp(buildSizesInfo.buildScratchSize, accelProps.minAccelerationStructureScratchOffsetAlignment);
 
 		buildScratchSize = buildSizesInfo.buildScratchSize;
+
+		if (EnumHasFlag(desc.flags, RHI::RayTracingAccelerationStructureFlags::AllowUpdate))
+		{
+			updateScratchSize = Memory::AlignUp(buildSizesInfo.updateScratchSize, accelProps.minAccelerationStructureScratchOffsetAlignment);
+		}
 
 		storage = new AccelerationStructureStorage(device, VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR, buildSizesInfo.accelerationStructureSize, desc.name);
 	}
