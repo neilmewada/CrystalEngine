@@ -602,7 +602,7 @@ namespace CE::Vulkan
             copy.size = bufferSize;
             copy.dstOffset = 0;
             
-            vkCmdCopyBuffer(uploadCmdBuffer, this->buffer, stagingBuffer->GetBuffer(), 1, &copy);
+            vkCmdCopyBuffer(uploadCmdBuffer, this->buffer, stagingBuffer->GetVkBuffer(), 1, &copy);
         }
         vkEndCommandBuffer(uploadCmdBuffer);
         
@@ -690,7 +690,7 @@ namespace CE::Vulkan
 			copy.size = bufferSize;
 			copy.dstOffset = 0;
 
-			vkCmdCopyBuffer(uploadCmdBuffer, this->buffer, stagingBuffer->GetBuffer(), 1, &copy);
+			vkCmdCopyBuffer(uploadCmdBuffer, this->buffer, stagingBuffer->GetVkBuffer(), 1, &copy);
 		}
 		vkEndCommandBuffer(uploadCmdBuffer);
 

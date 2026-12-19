@@ -18,7 +18,7 @@ namespace CE::Vulkan
             return buffer;
         }
 
-        VkBuffer GetBuffer() { return buffer; }
+        VkBuffer GetVkBuffer() { return buffer; }
 
 		VkDeviceMemory GetBufferMemory() { return bufferMemory; }
 

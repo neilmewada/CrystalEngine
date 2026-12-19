@@ -21,33 +21,55 @@ namespace CE::RHI
     };
     ENUM_CLASS(RayTracingAccelerationStructureType);
 
+    enum class RayTracingGeometryFlags
+    {
+        None = 0,
+        Opaque = BIT(0),   // any-hit skipped → faster. Leave unset for alpha-tested submeshes
+        NoDuplicateAnyHit = BIT(1),   // any-hit runs at most once per primitive (needed for some alpha/counting logic)
+    };
+    ENUM_CLASS_FLAGS(RayTracingGeometryFlags);
+
     struct RayTracingGeometryDescriptor
     {
-		VertexAttributeDataType vertexDataType = VertexAttributeDataType::Undefined;
+		VertexAttributeDataType vertexDataType = VertexAttributeDataType::Float3;
         VertexBufferView vertexBuffer;
         IndexBufferView indexBuffer;
         u32 vertexOffset = 0;
+        RayTracingGeometryFlags flags = RayTracingGeometryFlags::Opaque;
 	};
 
     struct RayTracingBlasDescriptor
     {
+        Name name = "BLAS";
         Array<RayTracingGeometryDescriptor> geometries;
 		Aabb aabb{}; // aabb will be used if no geometries are provided
 		RayTracingAccelerationStructureFlags flags = RayTracingAccelerationStructureFlags::FastTrace;
     };
+
+    enum class RayTracingInstanceFlags
+    {
+        None = 0,
+        DisableTriangleCulling = BIT(0),
+        FrontFaceCounterClockwise = BIT(1),
+        ForceOpaque = BIT(2),
+        ForceNonOpaque = BIT(3),
+    };
+    ENUM_CLASS_FLAGS(RayTracingInstanceFlags);
 
     struct RayTracingTlasInstance
     {
 		u32 instanceID = 0;
 		u32 hitGroupIndex = 0;
 		u32 instanceMask = 0xFF;
-		Matrix4x4 transform = Matrix4x4::Identity();
-		bool transparent = false;
+		Matrix4x4 localToWorld = Matrix4x4::Identity();
         RayTracingBlas* blas = nullptr;
+        RayTracingInstanceFlags flags = RayTracingInstanceFlags::None;
+        u8 mask = 0xff;
 	};
 
     struct RayTracingTlasDescriptor
     {
+        Name name = "TLAS";
         u32 maxInstanceCount = 0;
         RayTracingAccelerationStructureFlags flags = RayTracingAccelerationStructureFlags::AllowUpdate | RayTracingAccelerationStructureFlags::FastTrace;
     };
@@ -63,9 +85,19 @@ namespace CE::RHI
 
     public:
 
-        RayTracingAccelerationStructureType GetType() const;
+        RayTracingAccelerationStructureType GetType() const
+        {
+            return GetResourceType() == ResourceType::RayTracingTlas ? RayTracingAccelerationStructureType::TopLevel : RayTracingAccelerationStructureType::BottomLevel;
+        }
         
-    	RayTracingAccelerationStructureFlags GetFlags() const;
+    	RayTracingAccelerationStructureFlags GetFlags() const
+    	{
+            return flags;
+    	}
+
+    protected:
+
+        RayTracingAccelerationStructureFlags flags = RayTracingAccelerationStructureFlags::None;
 
     };
 

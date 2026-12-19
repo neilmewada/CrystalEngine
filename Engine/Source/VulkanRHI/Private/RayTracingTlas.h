@@ -3,7 +3,7 @@
 namespace CE::Vulkan
 {
 
-    class RayTracingTlas : public RHI::RayTracingAccelerationStructure
+    class RayTracingTlas : public RHI::RayTracingTlas
     {
         CE_NO_COPY(RayTracingTlas)
     public:
@@ -17,6 +17,8 @@ namespace CE::Vulkan
         void SetInstances(u32 numInstances, RayTracingTlasInstance* instances) override;
 
     private:
+
+        static constexpr u32 MaxFrames = RHI::Limits::MaxSwapChainImageCount;
 
         Device* device = nullptr;
 

@@ -12,19 +12,18 @@ namespace CE::Vulkan
 
 		~RayTracingBlas() override;
 
-		RayTracingAccelerationStructure* GetAccelerationStructure() const { return accelerationStructure; }
+        VkAccelerationStructureKHR GetAccelerationStructure() const { return storage->GetHandle(); }
 
     private:
 
         Device* device = nullptr;
 
-        Vulkan::Buffer* blasBuffer = nullptr;
-        Vulkan::Buffer* scratchBuffer = nullptr;
-        RayTracingAccelerationStructure* accelerationStructure = nullptr;
+        Ptr<AccelerationStructureStorage> storage;
 
         Array<VkAccelerationStructureGeometryKHR> geometryDescriptors;
         Array<VkAccelerationStructureBuildRangeInfoKHR> rangeInfos;
-        VkAccelerationStructureBuildGeometryInfoKHR buildInfo{};
+        
+        u64 buildScratchSize = 0;
 
         friend class CommandList;
 	};

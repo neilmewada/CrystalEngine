@@ -212,7 +212,7 @@ namespace CE::RPI
 			tlasInstance.instanceID = instanceID++;
 			tlasInstance.hitGroupIndex = 0;
 			tlasInstance.instanceMask = 0xFF;
-			tlasInstance.transform = instance.localToWorldTransform;
+			tlasInstance.localToWorld = instance.localToWorldTransform;
 			tlasInstance.transparent = false;
 			tlasInstance.blas = lod->GetBlas();
 			outInstances.Add(tlasInstance);

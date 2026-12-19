@@ -219,7 +219,7 @@ namespace CE::Vulkan
 		for (int i = 0; i < count; i++)
 		{
 			Vulkan::Buffer* buffer = (Vulkan::Buffer*)bufferViews[i].GetBuffer();
-			buffers.Add(buffer->GetBuffer());
+			buffers.Add(buffer->GetVkBuffer());
 			offsets.Add((VkDeviceSize)bufferViews[i].GetByteOffset());
 		}
 
@@ -241,7 +241,7 @@ namespace CE::Vulkan
 			break;
 		}
 
-		vkCmdBindIndexBuffer(commandBuffer, buffer->GetBuffer(), bufferView.GetByteOffset(), indexType);
+		vkCmdBindIndexBuffer(commandBuffer, buffer->GetVkBuffer(), bufferView.GetByteOffset(), indexType);
 	}
 
 	void CommandList::DrawIndexed(const DrawIndexedArguments& args)
@@ -653,13 +653,13 @@ namespace CE::Vulkan
 			else if (resourceType == RHI::DeviceObjectType::Buffer)
 			{
 				Vulkan::Buffer* buffer = (Vulkan::Buffer*)barrierInfo.resource;
-				if (buffer->GetBuffer() == nullptr)
+				if (buffer->GetVkBuffer() == nullptr)
 					continue;
 
 				VkBufferMemoryBarrier bufferBarrier{};
 				bufferBarrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
 
-				bufferBarrier.buffer = buffer->GetBuffer();
+				bufferBarrier.buffer = buffer->GetVkBuffer();
 				bufferBarrier.offset = 0;
 				bufferBarrier.size = buffer->GetBufferSize();
 
@@ -853,7 +853,7 @@ namespace CE::Vulkan
 		copy.imageSubresource.mipLevel = region.mipSlice;
 
 		vkCmdCopyBufferToImage(commandBuffer,
-			srcBuffer->GetBuffer(),
+			srcBuffer->GetVkBuffer(),
 			dstTexture->GetImage(),
 			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
 			1, &copy);
@@ -885,7 +885,7 @@ namespace CE::Vulkan
 		vkCmdCopyImageToBuffer(commandBuffer,
 			srcTexture->GetImage(),
 			VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-			dstBuffer->GetBuffer(),
+			dstBuffer->GetVkBuffer(),
 			1, &copy);
 	}
 
@@ -902,7 +902,7 @@ namespace CE::Vulkan
 		region.srcOffset = copy.srcOffset;
 		region.dstOffset = copy.dstOffset;
 
-		vkCmdCopyBuffer(commandBuffer, srcBuffer->GetBuffer(), dstBuffer->GetBuffer(), 1, &region);
+		vkCmdCopyBuffer(commandBuffer, srcBuffer->GetVkBuffer(), dstBuffer->GetVkBuffer(), 1, &region);
 	}
 
 	void CommandList::Begin()

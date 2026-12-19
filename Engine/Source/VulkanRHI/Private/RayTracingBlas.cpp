@@ -85,6 +85,8 @@ namespace CE::Vulkan
 	RayTracingBlas::RayTracingBlas(Device* device, const RHI::RayTracingBlasDescriptor& desc)
 		: device(device)
 	{
+		flags = desc.flags;
+
 		Array<uint32_t> primitiveCounts;
 
 		const VkPhysicalDeviceAccelerationStructurePropertiesKHR& accelProps = device->GetAccelerationStructureProperties();
@@ -151,7 +153,7 @@ namespace CE::Vulkan
 			return;
 		}
 
-		buildInfo = {};
+		VkAccelerationStructureBuildGeometryInfoKHR buildInfo = {};
 		buildInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR;
 		buildInfo.flags = GetVkAccelerationStructureBuildFlags(desc.flags);
 		buildInfo.geometryCount = static_cast<uint32_t>(geometryDescriptors.GetSize());
@@ -174,47 +176,14 @@ namespace CE::Vulkan
 		buildSizesInfo.accelerationStructureSize = Memory::AlignUp(buildSizesInfo.accelerationStructureSize, 256);
 		buildSizesInfo.buildScratchSize = Memory::AlignUp(buildSizesInfo.buildScratchSize, accelProps.minAccelerationStructureScratchOffsetAlignment);
 
-		RHI::BufferDescriptor scratchBufferDesc{};
-		scratchBufferDesc.name = "Scratch Buffer";
-		scratchBufferDesc.bindFlags = BufferBindFlags::StructuredBuffer | RHI::BufferBindFlags::RayTracingScratchBuffer;
-		scratchBufferDesc.bufferSize = buildSizesInfo.buildScratchSize;
-		scratchBufferDesc.alignment = accelProps.minAccelerationStructureScratchOffsetAlignment;
+		buildScratchSize = buildSizesInfo.buildScratchSize;
 
-		scratchBuffer = (Vulkan::Buffer*)RHI::gDynamicRHI->CreateBuffer(scratchBufferDesc);
-
-		RHI::BufferDescriptor blasBufferDesc{};
-		blasBufferDesc.name = "BLAS Buffer";
-		blasBufferDesc.bindFlags = BufferBindFlags::StructuredBuffer | RHI::BufferBindFlags::RayTracingAccelerationStructure;
-		blasBufferDesc.bufferSize = buildSizesInfo.accelerationStructureSize;
-
-		blasBuffer = (Vulkan::Buffer*)RHI::gDynamicRHI->CreateBuffer(blasBufferDesc);
-
-		VkAccelerationStructureCreateInfoKHR accelCreateInfo{};
-		accelCreateInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
-		accelCreateInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
-		accelCreateInfo.size = buildSizesInfo.accelerationStructureSize;
-		accelCreateInfo.offset = 0;
-
-		VkBufferDeviceAddressInfo addressInfo{};
-		addressInfo.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
-		addressInfo.buffer = (VkBuffer)blasBuffer->GetHandle();
-
-		accelCreateInfo.buffer = (VkBuffer)blasBuffer->GetHandle();
-
-		accelerationStructure = new RayTracingAccelerationStructure(device, accelCreateInfo);
-
-		buildInfo.dstAccelerationStructure = accelerationStructure->GetHandle();
-
-		addressInfo.buffer = scratchBuffer->GetBuffer();
-		buildInfo.scratchData.deviceAddress = device->vkGetBufferDeviceAddressKHR(device->GetHandle(), &addressInfo);
+		storage = new AccelerationStructureStorage(device, VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR, buildSizesInfo.accelerationStructureSize, desc.name);
 	}
 
 	RayTracingBlas::~RayTracingBlas()
 	{
-		delete accelerationStructure; accelerationStructure = nullptr;
 
-		delete blasBuffer; blasBuffer = nullptr;
-		delete scratchBuffer; scratchBuffer = nullptr;
 	}
 
 }

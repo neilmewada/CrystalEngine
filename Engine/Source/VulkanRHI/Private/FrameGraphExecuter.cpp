@@ -171,21 +171,21 @@ namespace CE::Vulkan
 								initializedAttachmentIds.Add(bufferFrameAttachment->GetId());
 
 								Vulkan::Buffer* buffer = (Vulkan::Buffer*)resource;
-								if (buffer->GetBuffer() == VK_NULL_HANDLE)
+								if (buffer->GetVkBuffer() == VK_NULL_HANDLE)
 									continue;
 
 								const auto& bufferLoadStore = bufferScopeAttachment->GetLoadStoreAction();
 
 								if (bufferLoadStore.loadAction == RHI::AttachmentLoadAction::Clear)
 								{
-									vkCmdFillBuffer(cmdBuffer, buffer->GetBuffer(), 0, buffer->GetBufferSize(), bufferLoadStore.clearValueBuffer);
+									vkCmdFillBuffer(cmdBuffer, buffer->GetVkBuffer(), 0, buffer->GetBufferSize(), bufferLoadStore.clearValueBuffer);
 
 									VkBufferMemoryBarrier bufferBarrier{};
 									bufferBarrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
 									bufferBarrier.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
 									bufferBarrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
 									bufferBarrier.srcQueueFamilyIndex = bufferBarrier.dstQueueFamilyIndex = currentScope->queue->GetFamilyIndex();
-									bufferBarrier.buffer = buffer->GetBuffer();
+									bufferBarrier.buffer = buffer->GetVkBuffer();
 									bufferBarrier.offset = 0;
 									bufferBarrier.size = buffer->GetBufferSize();
 
@@ -473,7 +473,7 @@ namespace CE::Vulkan
 								{
 									Vulkan::Buffer* fromBuffer = (Vulkan::Buffer*)fromResource;
 									Vulkan::Buffer* toBuffer = (Vulkan::Buffer*)toResource;
-									if (fromBuffer->GetBuffer() != VK_NULL_HANDLE && toBuffer->GetBuffer() != VK_NULL_HANDLE)
+									if (fromBuffer->GetVkBuffer() != VK_NULL_HANDLE && toBuffer->GetVkBuffer() != VK_NULL_HANDLE)
 									{
 										VkBufferCopy copyRegion{};
 										copyRegion.srcOffset = 0;
@@ -481,8 +481,8 @@ namespace CE::Vulkan
 										copyRegion.size = Math::Min(fromBuffer->GetBufferSize(), toBuffer->GetBufferSize());
 
 										vkCmdCopyBuffer(cmdBuffer,
-											fromBuffer->GetBuffer(),
-											toBuffer->GetBuffer(),
+											fromBuffer->GetVkBuffer(),
+											toBuffer->GetVkBuffer(),
 											1, &copyRegion);
 									}
 								}
@@ -1581,7 +1581,7 @@ namespace CE::Vulkan
 		auto buffer = (Vulkan::Buffer*)resource;
 
 		VkBufferMemoryBarrier2 vkBarrier = bufferBarrier.barrier;
-		vkBarrier.buffer = buffer->GetBuffer();
+		vkBarrier.buffer = buffer->GetVkBuffer();
 
 		if (vkBarrier.buffer == VK_NULL_HANDLE)
 			return {};

@@ -3,10 +3,9 @@
 namespace CE::Vulkan
 {
 	RayTracingTlas::RayTracingTlas(Device* device, const RHI::RayTracingTlasDescriptor& desc)
-		: RHI::RayTracingAccelerationStructure(RayTracingAccelerationStructureType::TopLevel)
-		, device(device)
+		: device(device)
 	{
-		return;
+		flags = desc.flags;
 
 		instanceCount = desc.initialInstances.GetSize();
 
@@ -30,9 +29,9 @@ namespace CE::Vulkan
 				instanceInfo.mask = instance.instanceMask;
 				instanceInfo.instanceCustomIndex = instance.instanceID;
 				
-				memcpy(instanceInfo.transform.matrix[0], instance.transform.rows[0].xyzw, sizeof(float) * 4);
-				memcpy(instanceInfo.transform.matrix[1], instance.transform.rows[1].xyzw, sizeof(float) * 4);
-				memcpy(instanceInfo.transform.matrix[2], instance.transform.rows[2].xyzw, sizeof(float) * 4);
+				memcpy(instanceInfo.transform.matrix[0], instance.localToWorld.rows[0].xyzw, sizeof(float) * 4);
+				memcpy(instanceInfo.transform.matrix[1], instance.localToWorld.rows[1].xyzw, sizeof(float) * 4);
+				memcpy(instanceInfo.transform.matrix[2], instance.localToWorld.rows[2].xyzw, sizeof(float) * 4);
 				
 				instanceInfo.accelerationStructureReference = blasDeviceAddress;
 				instanceInfo.flags = instance.transparent ? VK_GEOMETRY_INSTANCE_FORCE_NO_OPAQUE_BIT_KHR : 0;
@@ -55,7 +54,7 @@ namespace CE::Vulkan
 			VkBufferDeviceAddressInfo addressInfo = {};
 			addressInfo.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
 			addressInfo.pNext = nullptr;
-			addressInfo.buffer = tlasInstancesBuffer->GetBuffer();
+			addressInfo.buffer = tlasInstancesBuffer->GetVkBuffer();
 			tlasInstancesBufferAddress = device->vkGetBufferDeviceAddressKHR(device->GetHandle(), &addressInfo);
 		}
 
@@ -109,7 +108,7 @@ namespace CE::Vulkan
 		VkAccelerationStructureCreateInfoKHR accelerationStructureCreateInfo{};
 		accelerationStructureCreateInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
 		accelerationStructureCreateInfo.pNext = nullptr;
-		accelerationStructureCreateInfo.buffer = tlasBuffer->GetBuffer();
+		accelerationStructureCreateInfo.buffer = tlasBuffer->GetVkBuffer();
 		accelerationStructureCreateInfo.size = buildSizesInfo.accelerationStructureSize;
 		accelerationStructureCreateInfo.offset = 0;
 		accelerationStructureCreateInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
@@ -121,7 +120,7 @@ namespace CE::Vulkan
 		VkBufferDeviceAddressInfo addressInfo = {};
 		addressInfo.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
 		addressInfo.pNext = nullptr;
-		addressInfo.buffer = scratchBuffer->GetBuffer();
+		addressInfo.buffer = scratchBuffer->GetVkBuffer();
 		
 		buildInfo.scratchData.deviceAddress = device->vkGetBufferDeviceAddressKHR(device->GetHandle(), &addressInfo);
 
@@ -161,9 +160,9 @@ namespace CE::Vulkan
 			instanceInfo.mask = instance.instanceMask;
 			instanceInfo.instanceCustomIndex = instance.instanceID;
 
-			memcpy(instanceInfo.transform.matrix[0], instance.transform.rows[0].xyzw, sizeof(float) * 4);
-			memcpy(instanceInfo.transform.matrix[1], instance.transform.rows[1].xyzw, sizeof(float) * 4);
-			memcpy(instanceInfo.transform.matrix[2], instance.transform.rows[2].xyzw, sizeof(float) * 4);
+			memcpy(instanceInfo.transform.matrix[0], instance.localToWorld.rows[0].xyzw, sizeof(float) * 4);
+			memcpy(instanceInfo.transform.matrix[1], instance.localToWorld.rows[1].xyzw, sizeof(float) * 4);
+			memcpy(instanceInfo.transform.matrix[2], instance.localToWorld.rows[2].xyzw, sizeof(float) * 4);
 
 			instanceInfo.accelerationStructureReference = blasDeviceAddress;
 			instanceInfo.flags = instance.transparent ? VK_GEOMETRY_INSTANCE_FORCE_NO_OPAQUE_BIT_KHR : 0;

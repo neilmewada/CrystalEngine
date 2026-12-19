@@ -1,5 +1,3 @@
-#pragma once
-
 #include "VulkanRHIPrivate.h"
 
 namespace CE::Vulkan
@@ -84,20 +82,68 @@ namespace CE::Vulkan
 		return flags;
 	}
 
-	RayTracingAccelerationStructure::RayTracingAccelerationStructure(Device* device, const VkAccelerationStructureCreateInfoKHR& createInfo) 
-		: device(device)
+	AccelerationStructureStorage::AccelerationStructureStorage(Device* device, VkAccelerationStructureTypeKHR type, u64 size, const Name& debugName)
+		: device(device), size(size)
 	{
-		device->vkCreateAccelerationStructureKHR(device->GetHandle(), &createInfo, VULKAN_CPU_ALLOCATOR, &accelerationStructure);
-		
-	}
+		// Programmer errors
+		CE_ASSERT(device != nullptr, "AccelerationStructureStorage: device is null");
+		CE_ASSERT(size > 0, "AccelerationStructureStorage '{}': size must be greater than 0", debugName);
 
-	RayTracingAccelerationStructure::~RayTracingAccelerationStructure()
-	{
-		if (accelerationStructure != nullptr)
+		if (device == nullptr || size == 0)
 		{
-			device->vkDestroyAccelerationStructureKHR(device->GetHandle(), accelerationStructure, VULKAN_CPU_ALLOCATOR);
-			accelerationStructure = nullptr;
+			return;
 		}
 
+		CE_ASSERT(device->HasBufferDeviceAddressExt(), "AccelerationStructureStorage '{}': acceleration structures require buffer device address support", debugName);
+
+		RHI::BufferDescriptor bufferDesc{};
+		bufferDesc.name = debugName.GetString() + " Storage";
+		bufferDesc.bindFlags = BufferBindFlags::StructuredBuffer | BufferBindFlags::RayTracingAccelerationStructure;
+		bufferDesc.bufferSize = size;
+		bufferDesc.defaultHeapType = MemoryHeapType::Default;
+
+		buffer = new Vulkan::Buffer(device, bufferDesc);
+
+		if (buffer->GetVkBuffer() == VK_NULL_HANDLE)
+		{
+			CE_LOG(Error, All, "Failed to create storage buffer for acceleration structure '{}' ({} bytes)", debugName, size);
+			return;
+		}
+
+		VkAccelerationStructureCreateInfoKHR accelerationStructCI{};
+		accelerationStructCI.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
+		accelerationStructCI.size = size;
+		accelerationStructCI.type = type;
+		accelerationStructCI.offset = 0;
+		accelerationStructCI.buffer = buffer->GetVkBuffer();
+
+		VkResult result = device->vkCreateAccelerationStructureKHR(device->GetHandle(), &accelerationStructCI, VULKAN_CPU_ALLOCATOR, &handle);
+		if (result != VK_SUCCESS)
+		{
+			CE_LOG(Error, All, "vkCreateAccelerationStructureKHR failed for '{}' ({} bytes). VkResult: {}", debugName, size, (int)result);
+			handle = VK_NULL_HANDLE;
+			return;
+		}
+
+		VkAccelerationStructureDeviceAddressInfoKHR addressInfo{};
+		addressInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
+		addressInfo.accelerationStructure = handle;
+
+		address = device->vkGetAccelerationStructureDeviceAddressKHR(device->GetHandle(), &addressInfo);
+
+		device->SetObjectDebugName((uint64_t)handle, VK_OBJECT_TYPE_ACCELERATION_STRUCTURE_KHR, debugName.GetCString());
 	}
+
+	AccelerationStructureStorage::~AccelerationStructureStorage()
+	{
+		// Safe even if construction failed partway
+		if (device != nullptr && handle != VK_NULL_HANDLE)
+		{
+			device->vkDestroyAccelerationStructureKHR(device->GetHandle(), handle, VULKAN_CPU_ALLOCATOR);
+		}
+		handle = VK_NULL_HANDLE;
+		address = 0;
+		delete buffer; buffer = nullptr;
+	}
+
 } // namespace CE::Vulkan

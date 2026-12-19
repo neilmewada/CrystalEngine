@@ -111,7 +111,7 @@ namespace CE::Vulkan
 
 	bool MemoryHeap::BindBuffer(Buffer* buffer, VkDeviceSize offset)
 	{
-		auto result = vkBindBufferMemory(device->GetHandle(), buffer->GetBuffer(), allocation, offset);
+		auto result = vkBindBufferMemory(device->GetHandle(), buffer->GetVkBuffer(), allocation, offset);
 		if (result != VK_SUCCESS)
 		{
 			CE_LOG(Error, All, "Failed to allocate buffer in MemoryHeap {}", debugName);

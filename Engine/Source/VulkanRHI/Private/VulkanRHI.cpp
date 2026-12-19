@@ -502,11 +502,6 @@ namespace CE::Vulkan
 		return new Vulkan::RayTracingBlas(device, desc);
 	}
 
-	void RayTracingAccelerationStructure::DestroyRayTracingBlas(RHI::RayTracingBlas* blas)
-	{
-		delete blas;
-	}
-
 	RHI::RayTracingAccelerationStructure* VulkanRHI::CreateRayTracingTlas(const RHI::RayTracingTlasDescriptor& desc)
 	{
         if (!GetDeviceLimits()->IsRayTracingSupported())
