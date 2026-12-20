@@ -105,8 +105,10 @@ namespace CE::RHI
     class CORERHI_API RayTracingBlas : public RayTracingAccelerationStructure
     {
     protected:
-        RayTracingBlas() : RayTracingAccelerationStructure(RayTracingAccelerationStructureType::BottomLevel)
-		{}
+        RayTracingBlas(const RayTracingBlasDescriptor& desc) : RayTracingAccelerationStructure(RayTracingAccelerationStructureType::BottomLevel)
+        {
+            flags = desc.flags;
+        }
 
     public:
 
@@ -117,12 +119,25 @@ namespace CE::RHI
     class CORERHI_API RayTracingTlas : public RayTracingAccelerationStructure
     {
     protected:
-        RayTracingTlas() : RayTracingAccelerationStructure(RayTracingAccelerationStructureType::TopLevel)
-        {}
+        RayTracingTlas(const RayTracingTlasDescriptor& desc) 
+    		: RayTracingAccelerationStructure(RayTracingAccelerationStructureType::TopLevel)
+			, maxInstanceCount(desc.maxInstanceCount)
+        {
+            flags = desc.flags;
+        }
 
     public:
 
+        //! CPU only: writes this frame slot's instances. No GPU work.
+        virtual void SetInstances(u32 frameSlot, ArrayView<const RayTracingTlasInstance> instances) = 0;
+
+        virtual u32 GetInstanceCount(u32 frameSlot) const = 0;
+
+        u32 GetMaxInstanceCount() const { return maxInstanceCount; }
+
     protected:
+
+        u32 maxInstanceCount = 0;
 
     };
     

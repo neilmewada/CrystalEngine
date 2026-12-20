@@ -173,9 +173,9 @@ namespace CE::RHI
 
 		// - Ray Tracing -
 
-		virtual void BuildBlas(RHI::RayTracingBlas* blas) = 0;
+		virtual void BuildBlas(ArrayView<RHI::RayTracingBlas*> blas, RHI::BufferView scratchBufferView) = 0;
 
-		virtual void BuildTlas(RHI::RayTracingTlas* tlas) = 0;
+		virtual void BuildTlas(RHI::RayTracingTlas* tlas, u32 frameSlot, bool update, RHI::BufferView scratchBufferView) = 0;
 
 	protected:
 

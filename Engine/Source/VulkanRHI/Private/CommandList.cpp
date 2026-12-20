@@ -1009,21 +1009,108 @@ namespace CE::Vulkan
 		vkCmdEndRenderPass(commandBuffer);
     }
 
-	void CommandList::BuildBlas(RHI::RayTracingBlas* blas)
-	{
-		Vulkan::RayTracingBlas* vkBlas = (Vulkan::RayTracingBlas*)blas;
+    void CommandList::BuildBlas(ArrayView<RHI::RayTracingBlas*> blases, RHI::BufferView scratchBufferView)
+    {
+		if (blases.IsEmpty() || scratchBufferView.GetBuffer() == nullptr)
+			return;
 
-		auto rangeInfo = vkBlas->rangeInfos.GetData();
+		Array<VkAccelerationStructureBuildGeometryInfoKHR> buildInfos{};
+		Array<VkAccelerationStructureBuildRangeInfoKHR*> rangeInfos{};
 
-		device->vkCmdBuildAccelerationStructuresKHR(commandBuffer, 1, &vkBlas->buildInfo, &rangeInfo);
-	}
+		buildInfos.Resize(blases.GetSize());
+		rangeInfos.Resize(blases.GetSize());
+		u32 validCount = 0;
 
-	void CommandList::BuildTlas(RHI::RayTracingTlas* tlas)
+		Vulkan::Buffer* scratchBuffer = (Vulkan::Buffer*)scratchBufferView.GetBuffer();
+		
+		VkBufferDeviceAddressInfo addressInfo{};
+		addressInfo.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO_KHR;
+		addressInfo.buffer = scratchBuffer->GetVkBuffer();
+
+		const auto& accelProps = device->GetAccelerationStructureProperties();
+		
+		const VkDeviceAddress baseScratchAddress = device->vkGetBufferDeviceAddressKHR(device->GetHandle(), &addressInfo) + scratchBufferView.GetByteOffset();
+		VkDeviceAddress scratchAddress = baseScratchAddress;
+		if (scratchAddress % accelProps.minAccelerationStructureScratchOffsetAlignment != 0)
+		{
+			CE_ASSERT(false, "CommandList: BuildBlas called with incorrectly aligned scratchBuffer address!");
+			return;
+		}
+
+		for (int i = 0; i < blases.GetSize(); i++)
+		{
+			Vulkan::RayTracingBlas* vkBlas = (Vulkan::RayTracingBlas*)blases[i];
+			if (vkBlas == nullptr || !vkBlas->IsValid())
+			{
+				continue;
+			}
+
+			VkAccelerationStructureBuildGeometryInfoKHR& buildInfo = buildInfos[validCount];
+
+			buildInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_GEOMETRY_INFO_KHR;
+			buildInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
+			buildInfo.srcAccelerationStructure = nullptr;
+			buildInfo.dstAccelerationStructure = vkBlas->GetAccelerationStructure();
+			buildInfo.scratchData.deviceAddress = scratchAddress;
+			buildInfo.flags = vkBlas->buildFlags;
+			buildInfo.mode = VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
+			buildInfo.geometryCount = vkBlas->geometryDescriptors.GetSize();
+			buildInfo.pGeometries = vkBlas->geometryDescriptors.GetData();
+
+			scratchAddress += vkBlas->buildScratchSize;
+
+			rangeInfos[validCount] = vkBlas->rangeInfos.GetData();
+
+			validCount++;
+		}
+
+		if (validCount == 0)
+			return;
+
+		const u64 usedScratchBytes = scratchAddress - baseScratchAddress;
+		if (usedScratchBytes > scratchBufferView.GetByteCount())
+		{
+			CE_ASSERT(false, "CommandList: BuildBlas needs {} bytes of scratch, but the scratch buffer view only has {} bytes!",
+				usedScratchBytes, scratchBufferView.GetByteCount());
+			return;
+		}
+
+		device->vkCmdBuildAccelerationStructuresKHR(commandBuffer, validCount, buildInfos.GetData(), rangeInfos.GetData());
+    }
+
+	void CommandList::BuildTlas(RHI::RayTracingTlas* tlas, u32 frameSlot, bool update, RHI::BufferView scratchBufferView)
 	{
 		Vulkan::RayTracingTlas* vkTlas = (Vulkan::RayTracingTlas*)tlas;
 
-		const VkAccelerationStructureBuildRangeInfoKHR* offsetInfo = &vkTlas->offsetInfo;
-		device->vkCmdBuildAccelerationStructuresKHR(commandBuffer, 1, &vkTlas->buildInfo, &offsetInfo);
+		const auto& accelProps = device->GetAccelerationStructureProperties();
+
+		Vulkan::Buffer* scratchBuffer = (Vulkan::Buffer*)scratchBufferView.GetBuffer();
+
+		VkBufferDeviceAddressInfo addressInfo{};
+		addressInfo.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO_KHR;
+		addressInfo.buffer = scratchBuffer->GetVkBuffer();
+		
+		const VkDeviceAddress baseScratchAddress = device->vkGetBufferDeviceAddressKHR(device->GetHandle(), &addressInfo) + scratchBufferView.GetByteOffset();
+
+		VkDeviceAddress scratchAddress = baseScratchAddress;
+		if (scratchAddress % accelProps.minAccelerationStructureScratchOffsetAlignment != 0)
+		{
+			CE_ASSERT(false, "CommandList: BuildTlas called with incorrectly aligned scratchBuffer address!");
+			return;
+		}
+
+		TlasBuildInputs buildInputs{};
+		vkTlas->FillBuildInputs(frameSlot, update, scratchAddress, buildInputs);
+
+		VkAccelerationStructureBuildRangeInfoKHR* rangeInfo = &buildInputs.range;
+
+		buildInputs.buildInfo.scratchData.deviceAddress = scratchAddress;
+		buildInputs.buildInfo.mode = update ? VK_BUILD_ACCELERATION_STRUCTURE_MODE_UPDATE_KHR : VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR;
+		buildInputs.buildInfo.srcAccelerationStructure = update ? vkTlas->GetAccelerationStructure() : VK_NULL_HANDLE;
+		buildInputs.buildInfo.dstAccelerationStructure = vkTlas->GetAccelerationStructure();
+		buildInputs.buildInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
+		
+		device->vkCmdBuildAccelerationStructuresKHR(commandBuffer, 1, &buildInputs.buildInfo, &rangeInfo);
 	}
 
 } // namespace CE::Vulkan

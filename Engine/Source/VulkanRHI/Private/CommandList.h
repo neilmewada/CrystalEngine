@@ -59,9 +59,9 @@ namespace CE::Vulkan
 
 		void EndRenderPass() override;
 
-		void BuildBlas(RHI::RayTracingBlas* blas) override;
+		void BuildBlas(ArrayView<RHI::RayTracingBlas*> blas, RHI::BufferView scratchBufferView) override;
 
-		void BuildTlas(RHI::RayTracingTlas* tlas) override;
+		void BuildTlas(RHI::RayTracingTlas* tlas, u32 frameSlot, bool update, RHI::BufferView scratchBufferView) override;
 
 	private:
 		

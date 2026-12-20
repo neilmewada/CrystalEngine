@@ -33,6 +33,10 @@ namespace CE::Vulkan
 		{
 			bufferUsageFlags |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR;
 		}
+		if (EnumHasFlag(bindFlags, BufferBindFlags::RayTracingInstanceBuffer))
+		{
+			bufferUsageFlags |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+		}
 		if (EnumHasFlag(bindFlags, RHI::BufferBindFlags::RayTracingShaderTable))
 		{
 			bufferUsageFlags |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR;
@@ -160,7 +164,7 @@ namespace CE::Vulkan
 		allocFlagsInfo.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT_KHR;
 		allocFlagsInfo.pNext = nullptr;
 
-		if (device->HasBufferDeviceAddressExt() && heapType == RHI::MemoryHeapType::Default)
+		if (device->HasBufferDeviceAddressExt())
 		{
 			allocInfo.pNext = &allocFlagsInfo;
 		}

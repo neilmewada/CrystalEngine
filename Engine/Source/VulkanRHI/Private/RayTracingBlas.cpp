@@ -55,7 +55,7 @@ namespace CE::Vulkan
 		return VK_FORMAT_UNDEFINED;
 	}
 
-	static VkBuildAccelerationStructureFlagsKHR GetVkAccelerationStructureBuildFlags(RHI::RayTracingAccelerationStructureFlags buildFlags)
+	VkBuildAccelerationStructureFlagsKHR RayTracingBlas::GetVkAccelerationStructureBuildFlags(RHI::RayTracingAccelerationStructureFlags buildFlags)
 	{
 		VkBuildAccelerationStructureFlagsKHR flags = 0;
 
@@ -83,9 +83,11 @@ namespace CE::Vulkan
 	}
 
 	RayTracingBlas::RayTracingBlas(Device* device, const RHI::RayTracingBlasDescriptor& desc)
-		: device(device)
+		: RHI::RayTracingBlas(desc)
+		, device(device)
 	{
 		flags = desc.flags;
+		buildFlags = GetVkAccelerationStructureBuildFlags(desc.flags);
 
 		Array<uint32_t> primitiveCounts;
 

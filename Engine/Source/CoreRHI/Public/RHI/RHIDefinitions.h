@@ -111,7 +111,8 @@ namespace CE::RHI
 
 		RayTracingAccelerationStructure = BIT(5),
 		RayTracingShaderTable = BIT(6),
-		RayTracingScratchBuffer = BIT(7),
+        RayTracingScratchBuffer = BIT(7),
+        RayTracingInstanceBuffer = BIT(8),
     };
     ENUM_CLASS_FLAGS(BufferBindFlags);
 
