@@ -1082,6 +1082,38 @@ namespace CE::Vulkan
 	{
 		Vulkan::RayTracingTlas* vkTlas = (Vulkan::RayTracingTlas*)tlas;
 
+		if (vkTlas == nullptr || !vkTlas->IsValid())
+		{
+			CE_ASSERT(false, "CommandList: BuildTlas called with a null or invalid TLAS!");
+			return;
+		}
+
+		if (frameSlot >= RHI::Limits::MaxSwapChainImageCount)
+		{
+			CE_ASSERT(false, "CommandList: BuildTlas called with frameSlot {}, but the max is {}!", frameSlot, RHI::Limits::MaxSwapChainImageCount - 1);
+			return;
+		}
+
+		if (scratchBufferView.GetBuffer() == nullptr)
+		{
+			CE_ASSERT(false, "CommandList: BuildTlas called with a null scratch buffer!");
+			return;
+		}
+
+		if (update && !vkTlas->CanUpdate(frameSlot))
+		{
+			CE_ASSERT(false, "CommandList: BuildTlas called with update = true, but the TLAS can't be updated in frame slot {}!", frameSlot);
+			return;
+		}
+
+		const u64 requiredScratchBytes = update ? vkTlas->GetUpdateScratchSize() : vkTlas->GetBuildScratchSize();
+		if (requiredScratchBytes > scratchBufferView.GetByteCount())
+		{
+			CE_ASSERT(false, "CommandList: BuildTlas needs {} bytes of scratch, but the scratch buffer view only has {} bytes!",
+				requiredScratchBytes, scratchBufferView.GetByteCount());
+			return;
+		}
+
 		const auto& accelProps = device->GetAccelerationStructureProperties();
 
 		Vulkan::Buffer* scratchBuffer = (Vulkan::Buffer*)scratchBufferView.GetBuffer();
@@ -1111,6 +1143,8 @@ namespace CE::Vulkan
 		buildInputs.buildInfo.type = VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
 		
 		device->vkCmdBuildAccelerationStructuresKHR(commandBuffer, 1, &buildInputs.buildInfo, &rangeInfo);
+
+		vkTlas->OnBuildRecorded(frameSlot);
 	}
 
 } // namespace CE::Vulkan
