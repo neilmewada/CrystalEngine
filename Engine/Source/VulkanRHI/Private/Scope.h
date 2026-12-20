@@ -47,19 +47,6 @@ namespace CE::Vulkan
 	private:
 
 		void DestroySyncObjects();
-		
-		//FixedArray<VkSemaphore, RHI::Limits::MaxSwapChainImageCount> renderFinishedSemaphores{};
-		//FixedArray<HashMap<RHI::ScopeId, VkSemaphore>, RHI::Limits::MaxSwapChainImageCount> signalSemaphoresByConsumerScope{};
-		//FixedArray<List<VkSemaphore>, RHI::Limits::MaxSwapChainImageCount> signalSemaphores{};
-
-		//FixedArray<VkFence, RHI::Limits::MaxSwapChainImageCount> renderFinishedFences{};
-
-		//FixedArray<List<VkSemaphore>, RHI::Limits::MaxSwapChainImageCount> waitSemaphores{};
-		//FixedArray<FrameBuffer*, RHI::Limits::MaxSwapChainImageCount> frameBuffers{};
-
-		//FrameBuffer* frameBuffers[RHI::Limits::MaxSwapChainImageCount][RHI::Limits::MaxSwapChainImageCount] = {};
-
-		//List<VkPipelineStageFlags> waitSemaphoreStageFlags{};
 
 		Array<Barrier> initialBarriers{};
 		Array<Barrier> barriers{};

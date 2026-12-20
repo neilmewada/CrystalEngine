@@ -63,6 +63,8 @@ namespace CE::Vulkan
 
 		void BuildTlas(RHI::RayTracingTlas* tlas, u32 frameSlot, bool update, RHI::BufferView scratchBufferView) override;
 
+		void AccelerationStructureBuildBarrier() override;
+
 	private:
 		
 		Device* device = nullptr;

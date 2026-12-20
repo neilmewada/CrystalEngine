@@ -177,6 +177,8 @@ namespace CE::RHI
 
 		virtual void BuildTlas(RHI::RayTracingTlas* tlas, u32 frameSlot, bool update, RHI::BufferView scratchBufferView) = 0;
 
+		virtual void AccelerationStructureBuildBarrier() = 0;
+
 	protected:
 
 		u32 currentFrameIndex = 0;

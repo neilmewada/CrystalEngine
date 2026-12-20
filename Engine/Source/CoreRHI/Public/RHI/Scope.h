@@ -114,6 +114,9 @@ namespace CE::RHI
 
 		Array<RHI::PipelineState*> usePipelines;
 
+		Array<RHI::RayTracingBlas*> blasBuilds;
+		Array<RHI::RayTracingTlas*> tlasBuilds;
+
 		u32 groupCountX = 1;
 		u32 groupCountY = 1;
 		u32 groupCountZ = 1;

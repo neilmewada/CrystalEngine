@@ -38,6 +38,8 @@ namespace CE::RHI
 		bool UsePipelines(const Array<RHI::PipelineState*>& pipelines);
 		bool UsePipeline(RHI::PipelineState* pipeline);
 
+		bool BuildAccelerationStructures(ArrayView<RHI::RayTracingBlas*> blasBuilds, ArrayView<RHI::RayTracingTlas*> tlasBuilds);
+
 		bool SetDispatchGroupCount(u32 groupCountX, u32 groupCountY, u32 groupCountZ);
 
 		bool PresentSwapChain(SwapChain* swapChain);

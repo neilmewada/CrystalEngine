@@ -137,6 +137,20 @@ namespace CE::RHI
 		return true;
 	}
 
+	bool FrameGraphBuilder::BuildAccelerationStructures(ArrayView<RHI::RayTracingBlas*> blasBuilds,
+		ArrayView<RHI::RayTracingTlas*> tlasBuilds)
+	{
+		if (!currentScope || !frameGraph)
+			return false;
+		if (blasBuilds.IsEmpty() && tlasBuilds.IsEmpty())
+			return false;
+
+		currentScope->blasBuilds = blasBuilds;
+		currentScope->tlasBuilds = tlasBuilds;
+
+		return true;
+	}
+
 	bool FrameGraphBuilder::SetDispatchGroupCount(u32 groupCountX, u32 groupCountY, u32 groupCountZ)
 	{
 		if (!currentScope || !frameGraph)
